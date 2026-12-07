@@ -669,6 +669,31 @@
           </div>
         </div>
       </article>
+
+      <article class="flip-card">
+        <div class="flip-inner">
+          <div class="flip-face project-card flip-front">
+            <h4>CasePal</h4>
+            <div class="project-tags">FastAPI · Next.js · Azure OpenAI · Presidio · pgvector</div>
+            <p data-i18n="cp-desc">
+              Secure client intake for German law firms: guided fact collection, pseudonymisation,
+              and AI-drafted legal analysis with verified sources, on Azure.
+            </p>
+            <div class="flip-hint"><i>&#8635;</i> <span data-i18n="cp-hint1">click for the architecture</span></div>
+            <a class="no-flip" href="https://github.com/Jo-llama/CasePal" style="display:none" aria-hidden="true" tabindex="-1"></a>
+          </div>
+          <div class="flip-face project-card flip-back">
+            <h4 style="margin-bottom:0.4rem;" data-i18n="cp-back-h4">Architecture</h4>
+            <div class="flip-shots">
+              <figure>
+                <img src="casepal-architecture.png" data-enlarge data-i18n-attr="alt:cp-alt" alt="CasePal architecture: client and lawyer front ends talk to an api and worker behind a pseudonymizer. All case text is pseudonymised and a second scan fails closed before anything is sealed; only placeholder text crosses the privacy boundary to Azure OpenAI through the casepal_llm gateway, while the real pseudonym map stays in a separate vault. Deadlines, applicable law, and citation checks run as deterministic code, not the model." style="max-height:150px; object-fit:contain; object-position:center; background:#0b0c10;">
+                <figcaption data-i18n="cp-cap">Privacy boundary: pseudonymise before the model sees it</figcaption>
+              </figure>
+            </div>
+            <div class="flip-hint" style="justify-content:flex-end;"><i>&#10530;</i> <span data-i18n="cp-hint2">click to enlarge</span></div>
+          </div>
+        </div>
+      </article>
     </div>
 
     <h4 class="projects-group" data-i18n="group-ml-h4">Machine Learning & Data</h4>
@@ -836,6 +861,12 @@
       "fala-cap": "Full system (Azure, keyless)",
       "fala-alt": "Fala architecture: Telegram bot into a serverless Azure Function App handling messages, reminders, and lesson screenshots, backed by Azure OpenAI, Azure AI Speech, and Storage. /talk runs as a 4-agent conversation — coach, corrector, tutor, reviewer — where code verifies every verb correction; the rule throughout is LLMs write, code decides what's correct",
       "fala-hint2": "click to enlarge",
+      "cp-desc": "Secure client intake for German law firms: guided fact collection, pseudonymisation, and AI-drafted legal analysis with verified sources, on Azure.",
+      "cp-hint1": "click for the architecture",
+      "cp-back-h4": "Architecture",
+      "cp-cap": "Privacy boundary: pseudonymise before the model sees it",
+      "cp-alt": "CasePal architecture: client and lawyer front ends talk to an api and worker behind a pseudonymizer. All case text is pseudonymised and a second scan fails closed before anything is sealed; only placeholder text crosses the privacy boundary to Azure OpenAI through the casepal_llm gateway, while the real pseudonym map stays in a separate vault. Deadlines, applicable law, and citation checks run as deterministic code, not the model.",
+      "cp-hint2": "click to enlarge",
       "cv-desc": "Multiclass image classification on a playing-cards dataset: preprocessing, model training, evaluation (accuracy, precision, recall, F1), and sample predictions.",
       "ml-desc": "Time-series forecasting of campus building energy consumption, combining historical, weather, and occupancy data to improve prediction accuracy.",
       "da-desc": "Exploratory analysis of the World Happiness Report (2015–2021), surfacing trends and correlations across regions and well-being indicators.",
@@ -922,6 +953,12 @@
       "fala-cap": "Gesamtsystem (Azure, keyless)",
       "fala-alt": "Fala-Architektur: Telegram-Bot verbunden mit einer serverlosen Azure Function App, die Nachrichten, Erinnerungen und Lektions-Screenshots verarbeitet, unterstützt durch Azure OpenAI, Azure AI Speech und Storage. /talk läuft als Unterhaltung mit vier Agenten — Coach, Corrector, Tutor, Reviewer —, wobei Code jede Verbkorrektur prüft; die durchgängige Regel: LLMs schreiben, Code entscheidet, was korrekt ist",
       "fala-hint2": "zum Vergrößern anklicken",
+      "cp-desc": "Sichere Mandantenaufnahme für deutsche Anwaltskanzleien: geführte Sachverhaltserfassung, Pseudonymisierung und KI-gestützte juristische Analyse mit geprüften Quellen, auf Azure.",
+      "cp-hint1": "klicken für die Architektur",
+      "cp-back-h4": "Architektur",
+      "cp-cap": "Privacy Boundary: Pseudonymisierung, bevor das Modell irgendetwas sieht",
+      "cp-alt": "CasePal-Architektur: Mandanten- und Anwalts-Frontend sprechen mit einer API und einem Worker hinter einem Pseudonymisierer. Jeder Fall-Text wird pseudonymisiert, ein zweiter Scan schlägt bei Zweifel fehl (fail closed), bevor etwas versiegelt wird; nur Platzhaltertext überquert die Privacy Boundary zu Azure OpenAI über das casepal_llm-Gateway, während die echte Pseudonym-Zuordnung in einem separaten Vault bleibt. Fristen, anwendbares Recht und Zitatprüfung laufen als deterministischer Code, nicht im Modell.",
+      "cp-hint2": "zum Vergrößern anklicken",
       "cv-desc": "Multiklassen-Bildklassifikation auf einem Spielkarten-Datensatz: Preprocessing, Modelltraining, Evaluation (Accuracy, Precision, Recall, F1) und Beispielvorhersagen.",
       "ml-desc": "Zeitreihenprognose des Energieverbrauchs von Campusgebäuden, basierend auf historischen Daten, Wetterdaten und Belegungsdaten zur Verbesserung der Vorhersagegenauigkeit.",
       "da-desc": "Explorative Analyse des World Happiness Report (2015–2021), die Trends und Zusammenhänge zwischen Regionen und Wohlbefindens-Indikatoren aufzeigt.",
