@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasePal Architecture</title>
+<meta name="claude:search" content="An explainer of the architecture of CasePal, a client intake tool for German employment law. A transit-style network map shows how the facts are captured in the first interview, how legal sources are selected and where code rather than the model decides. Short sections and tables follow below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: a technical explainer shown to a law firm in a demo, calm and exact
+   IDEA a transit map: two lines (Sachverhalt, Quellen) meet at one interchange (Gutachten) and continue as the checking line
+   PICTURE the network map, stations drawn as code (solid) or model (ringed) stops, the vault as a fenced siding
+   COLOUR white ground, black ink; red line facts, blue line sources, green line checks, amber marks the model
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT title across the top, map full width beneath; below, two columns of stations explained, then tables; phone stacks and the map turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#4a525c,#a9b2bd);--rule:light-dark(#dfe3e8,#2a313b);--panel:light-dark(#f4f6f8,#161b22);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--green:#00a05a;--amber:#ffb400}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.sw{width:26px;height:6px;border-radius:3px;display:inline-block}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--bg);border:3px solid var(--ink)}
+.ring{width:16px;height:16px;border-radius:50%;display:inline-block;background:var(--amber);border:3px solid var(--ink)}
+.fig{position:relative;height:430px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Figtree,system-ui,sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{font-weight:600}
+svg .sub{fill:var(--mute);font-size:13px}
+svg .line{font-weight:800;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.line-h{display:flex;align-items:center;gap:12px}
+.line-h i{width:34px;height:8px;border-radius:4px;flex:none}
+ol.stops{list-style:none;margin:16px 0 0;padding:0;border-left:6px solid var(--c);margin-left:9px}
+ol.stops li{position:relative;padding:0 0 16px 24px}
+ol.stops li::before{content:"";position:absolute;left:-15px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+ol.stops li.m::before{background:var(--amber)}
+ol.stops b{display:block}
+ol.stops span{color:var(--mute);display:block}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.who{white-space:nowrap;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag.c{background:var(--ink);color:var(--bg)}
+.tag.m{background:var(--amber);color:#111418}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ul.gaps{margin:0;padding-left:20px}
+ul.gaps li{margin-bottom:8px}
+.lang{display:inline-block;margin-bottom:14px;font-size:14px;font-weight:600;color:var(--mute)}
+.lang a{color:var(--blue)}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}td.who{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="lang"><a href="casepal-architecture-de.html" hreflang="de">Deutsche Version</a></p>
+<h1>Code decides, the model writes</h1>
+<p class="lede">How CasePal turns a first client interview into a checked legal analysis: how the facts are captured, how the legal sources are chosen and where code has the final word. The model never sees real names.</p>
+</div>
+<div class="key" aria-label="Key">
+<span><i class="sw" style="background:var(--red)"></i>Facts</span>
+<span><i class="sw" style="background:var(--blue)"></i>Sources</span>
+<span><i class="sw" style="background:var(--green)"></i>Checks and report</span>
+<span><i class="dot"></i>Code decides</span>
+<span><i class="ring"></i>Model works (pseudonyms only)</span>
+</div>
+</div>
+<figure style="margin:0">
+<div class="fig"><svg id="map" role="img" aria-label="Network map: the Facts line and the Sources line meet at the analysis and continue as the Checks line to the report. Real names are kept only in the vault."></svg></div>
+</figure>
+</div>
+</header>
+
+<section class="band alt">
+<div class="wrap cols">
+<div>
+<div class="line-h"><i style="background:var(--red)"></i><h2 style="margin:0">The facts follow a fixed template</h2></div>
+<p style="margin-top:12px">What gets asked is set by the template <code>config/templates/kuendigung.yaml</code> (dismissal): date of receipt, form, signatory, start of employment, company size, works council and more, each with a note on what matters.</p>
+<ol class="stops" style="--c:var(--red)">
+<li><b>Open the case</b><span>The lawyer enters the parties. Real names go into the vault, a separate encrypted database. The case file holds only placeholders such as [ARBEITGEBER_1] (employer).</span></li>
+<li><b>One-time link and code</b><span>The client opens the link and confirms with a code sent by text message or email.</span></li>
+<li><b>Gate</b><span>Every message and every document page is pseudonymised and then checked a second time. If any doubt remains or a detection service is down, it is stopped (fail closed).</span></li>
+<li class="m"><b>Interview with two tools</b><span>The model asks follow-up questions and stores what it learns with <code>record_fact</code>, under a template key and with a certainty of confirmed, assumed or unknown. It asks for documents with <code>request_document</code>. Code rejects any other call.</span></li>
+<li><b>Documents</b><span>An upload is scanned for viruses, its text recognised and pseudonymised. Once a document proves a point, such as the dismissal letter proving the form, that question is no longer asked.</span></li>
+<li><b>Summary and confirmation</b><span>Code builds the summary from the stored facts. The client corrects and confirms it. Only then are the facts considered confirmed.</span></li>
+</ol>
+</div>
+<div>
+<div class="line-h"><i style="background:var(--blue)"></i><h2 style="margin:0">The catalogue picks the sources, not the model</h2></div>
+<p style="margin-top:12px">Which issues are examined and which provisions belong to them is set in the catalogue <code>config/legal/issues/kuendigung.yaml</code>. Search never receives case text, only a public query from the catalogue.</p>
+<ol class="stops" style="--c:var(--blue)">
+<li><b>Nightly import</b><span>Statutes, Federal Labour Court (BAG) decisions and rulings of the labour and regional labour courts are loaded and split into chunks: one per section (§) and subsection, and for judgments the headnote, operative part and reasons. Only changes are reprocessed.</span></li>
+<li><b>Select the issues</b><span>Some issues are always examined, others when a keyword appears in the facts (with exceptions) or depending on length of employment.</span></li>
+<li><b>Look up fixed provisions</b><span>Each issue has fixed provisions, e.g. §§ 4, 5 and 7 KSchG for the deadline to sue. They are looked up exactly: all subsections, in the version in force on the day of receipt.</span></li>
+<li><b>Public search</b><span>Using the catalogue query, search finds up to three judgments since 2010 and two further provisions.</span></li>
+<li><b>Cross-check against the case</b><span>Every chunk is matched against the names in this case. If a public judgment names, say, the client&#39;s employer, it is discarded.</span></li>
+<li><b>Numbered sources</b><span>The rest goes to the model as [Q1] … [Q16], provisions with their version date.</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="line-h"><i style="background:var(--green)"></i><h2 style="margin:0">After the analysis, code checks every result</h2></div>
+<p style="margin-top:12px">The model writes an assessment for each issue from the facts and the sources. Everything that can be verified is then checked by code.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Decision</th><th>Who</th><th>How</th></tr></thead>
+<tbody>
+<tr><td data-l="Decision">Which facts are asked</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Template; only its keys are allowed</td></tr>
+<tr><td data-l="Decision">Which issues are examined</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Catalogue: always, keyword with exceptions, length of employment</td></tr>
+<tr><td data-l="Decision">Which sources the model sees</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Fixed provisions, public search, cross-check against the case</td></tr>
+<tr><td data-l="Decision">How questions are asked and issues assessed</td><td class="who" data-l="Who"><span class="tag m">Model</span></td><td data-l="How">Only with pseudonyms and numbered sources</td></tr>
+<tr><td data-l="Decision">Whether a citation is correct</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Section, subsection and case number in the index and among the supplied sources; verbatim quotes in the text. Anything unverified stays visibly flagged</td></tr>
+<tr><td data-l="Decision">Judgments cited from memory</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Removed from the text and listed separately</td></tr>
+<tr><td data-l="Decision">Deadlines</td><td class="who" data-l="Who"><span class="tag c">Code</span></td><td data-l="How">Calculated from date of receipt, federal state and public holidays</td></tr>
+<tr><td data-l="Decision">Confidence</td><td class="who" data-l="Who"><span class="tag m">Model</span> <span class="tag c">Code</span></td><td data-l="How">The model proposes; code lowers it to “medium” if citations are unverified or facts are missing, unknown or only assumed</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>Three public sources, nothing from the case</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Source</th><th>Content</th><th>Chunks</th></tr></thead>
+<tbody>
+<tr><td data-l="Source"><b>Gesetze im Internet</b></td><td data-l="Content">KSchG, BetrVG, TzBfG, AGG, SGB IX and more; BGB and ZPO in selected parts</td><td data-l="Chunks">One section and subsection, with version date and link</td></tr>
+<tr><td data-l="Source"><b>NeuRIS</b></td><td data-l="Content">Federal Labour Court (BAG) decisions since 2010</td><td data-l="Chunks">Headnote, operative part, reasons</td></tr>
+<tr><td data-l="Source"><b>Open Legal Data</b></td><td data-l="Content">Labour and regional labour courts</td><td data-l="Chunks">Chunks with licence notice (ODbL)</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:14px">Search combines keywords and meaning (hybrid). Duplicate judgments from two sources are merged by their ECLI.</p>
+</div>
+<div>
+<h2>What is still missing</h2>
+<ul class="gaps">
+<li><b>State law, commentaries and EU law</b> are not in the index. The report says so.</li>
+<li><b>The BGB only in parts:</b> if a part is missing, such as standard terms law from § 305, a citation from it is flagged “not in index” and not counted as correct.</li>
+<li><b>The legal reasoning itself</b> is not checked automatically, only citations, deadlines and the choice of issues.</li>
+<li><b>The eval</b> of 27 synthetic cases is a regression test. Expert sign-off on the model answers by a lawyer is still pending.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap"><p class="note">All examples on this page are synthetic. Details: docs/architecture.md, ADR-0018 (first interview), ADR-0020 (legal sources), ADR-0021 (analysis and report), ADR-0011 (citation check), ADR-0012 (deadlines).</p></div>
+</footer>
+
+<script>
+{
+const s=document.getElementById('map');
+const RED=['Open case|parties','Link + code|client signs in','Gate|pseudonymise, vault','Interview|record_fact','Facts|confirmed · assumed','Confirmation|client reviews'];
+const REDM=[0,0,0,1,0,0];
+const BLUE=['Import|nightly','Catalogue|issues','Fixed provisions|version at receipt','Search|public query','Cross-check|against the case','[Q1…Qn]|numbered'];
+const GREEN=['Analysis|per issue','Citation check|index + sources','Deadlines|calculated','Confidence|capped','Report|pseudonymised'];
+const GREENM=[1,0,0,0,0];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const stop=(x,y,m,big)=>{const r=big?11:8;return m?`<circle cx="${x}" cy="${y}" r="${r+2}" fill="var(--amber)" stroke="var(--ink)" stroke-width="4"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`};
+const label=(x,y,t,anchor,dy)=>{const [a,b]=t.split('|');return `<text x="${x}" y="${y+dy}" text-anchor="${anchor}" class="lab">${esc(a)}</text><text x="${x}" y="${y+dy+17}" text-anchor="${anchor}" class="sub">${esc(b)}</text>`};
+const path=(pts,c)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`;
+const draw=()=>{
+ const W=s.clientWidth;const wide=W>=900;const H=wide?440:1000;
+ if(Math.abs(s.parentElement.clientHeight-H)>1){s.parentElement.style.height=H+'px';}
+ let o='';
+ if(wide){
+  const L=24,R=W-60,yR=110,yB=H-120,yG=(yR+yB)/2,bend=yG-yR;
+  const xJ=L+(R-L)*0.62,x0=L+40,step=(xJ-bend-10-x0)/(RED.length-1);
+  const xs=RED.map((_,i)=>x0+i*step);
+  const gx=GREEN.map((_,i)=>xJ+i*(R-xJ)/(GREEN.length-1));
+  const xv=xs[2];
+  o+=`<rect x="${xv-62}" y="6" width="124" height="44" rx="8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/><text x="${xv}" y="26" text-anchor="middle" class="lab">Vault</text><text x="${xv}" y="42" text-anchor="middle" class="sub">real names</text>`;
+  o+=`<line x1="${xv}" y1="50" x2="${xv}" y2="${yR-12}" stroke="var(--mute)" stroke-width="3" stroke-dasharray="4 4"/>`;
+  o+=path([[x0,yR],[xJ-bend,yR],[xJ,yG]],'var(--red)');
+  o+=path([[x0,yB],[xJ-bend,yB],[xJ,yG]],'var(--blue)');
+  o+=path([[xJ,yG],[R,yG]],'var(--green)');
+  o+=`<text x="${L}" y="${yR-34}" class="line" style="fill:var(--red)">Facts</text>`;
+  o+=`<text x="${L}" y="${yB+44}" class="line" style="fill:var(--blue)">Sources</text>`;
+  o+=`<text x="${R+12}" y="${yG-62}" text-anchor="end" class="line" style="fill:var(--green)">Checks</text>`;
+  RED.forEach((t,i)=>{o+=stop(xs[i],yR,REDM[i]);o+=label(xs[i],yR,t,'middle',i%2?-38:34);});
+  BLUE.forEach((t,i)=>{o+=stop(xs[i],yB,0);o+=label(xs[i],yB,t,'middle',i%2?34:-38);});
+  GREEN.forEach((t,i)=>{const x=gx[i];o+=stop(x,yG,GREENM[i],i===0);
+   if(i===0)o+=label(x+18,yG,t,'start',40);
+   else if(i===GREEN.length-1)o+=label(x+12,yG,t,'end',40);
+   else o+=label(x,yG,t,'middle',i%2?-38:40);});
+ }else{
+  const T=40,B=H-30,colR=26,colB=Math.round(W/2)+8,xC=26;
+  const yJ=T+(B-T)*0.56,stepY=(yJ-90-T)/(RED.length-1);
+  const ys=RED.map((_,i)=>T+20+i*stepY);
+  const gy=GREEN.map((_,i)=>yJ+40+i*(B-yJ-60)/(GREEN.length-1));
+  o+=path([[colR,ys[0]],[colR,yJ+10]],'var(--red)');
+  o+=path([[colB,ys[0]],[colB,yJ-40],[xC+20,yJ+10],[xC,yJ+10]],'var(--blue)');
+  o+=path([[xC,yJ+10],[xC,gy[gy.length-1]]],'var(--green)');
+  o+=`<text x="${colR-10}" y="${T-14}" class="line" style="fill:var(--red)">Facts</text>`;
+  o+=`<text x="${colB-10}" y="${T-14}" class="line" style="fill:var(--blue)">Sources</text>`;
+  RED.forEach((t,i)=>{o+=stop(colR,ys[i],REDM[i]);o+=label(colR+18,ys[i],t,'start',-2);});
+  BLUE.forEach((t,i)=>{o+=stop(colB,ys[i],0);o+=label(colB+18,ys[i],t,'start',-2);});
+  GREEN.forEach((t,i)=>{o+=stop(xC,gy[i],GREENM[i],i===0);o+=label(xC+22,gy[i],t,'start',-2);});
+ }
+ s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>

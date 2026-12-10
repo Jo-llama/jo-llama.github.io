@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasePal Architektur</title>
+<meta name="claude:search" content="Eine Erklärseite zur Architektur von CasePal, einem Werkzeug für die Mandantenaufnahme im Arbeitsrecht. Ein Liniennetzplan im Stil einer U-Bahn-Karte zeigt, wie der Sachverhalt im Erstgespräch erfasst wird, wie Rechtsquellen ausgewählt werden und wo der Code statt des Modells entscheidet. Darunter folgen kurze Abschnitte und Tabellen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: a technical explainer shown to a law firm in a demo, calm and exact
+   IDEA a transit map: two lines (Sachverhalt, Quellen) meet at one interchange (Gutachten) and continue as the checking line
+   PICTURE the network map, stations drawn as code (solid) or model (ringed) stops, the vault as a fenced siding
+   COLOUR white ground, black ink; red line facts, blue line sources, green line checks, amber marks the model
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT title across the top, map full width beneath; below, two columns of stations explained, then tables; phone stacks and the map turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#4a525c,#a9b2bd);--rule:light-dark(#dfe3e8,#2a313b);--panel:light-dark(#f4f6f8,#161b22);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--green:#00a05a;--amber:#ffb400}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.sw{width:26px;height:6px;border-radius:3px;display:inline-block}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--bg);border:3px solid var(--ink)}
+.ring{width:16px;height:16px;border-radius:50%;display:inline-block;background:var(--amber);border:3px solid var(--ink)}
+.fig{position:relative;height:430px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Figtree,system-ui,sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{font-weight:600}
+svg .sub{fill:var(--mute);font-size:13px}
+svg .line{font-weight:800;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.line-h{display:flex;align-items:center;gap:12px}
+.line-h i{width:34px;height:8px;border-radius:4px;flex:none}
+ol.stops{list-style:none;margin:16px 0 0;padding:0;border-left:6px solid var(--c);margin-left:9px}
+ol.stops li{position:relative;padding:0 0 16px 24px}
+ol.stops li::before{content:"";position:absolute;left:-15px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+ol.stops li.m::before{background:var(--amber)}
+ol.stops b{display:block}
+ol.stops span{color:var(--mute);display:block}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.who{white-space:nowrap;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag.c{background:var(--ink);color:var(--bg)}
+.tag.m{background:var(--amber);color:#111418}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ul.gaps{margin:0;padding-left:20px}
+ul.gaps li{margin-bottom:8px}
+.lang{display:inline-block;margin-bottom:14px;font-size:14px;font-weight:600;color:var(--mute)}
+.lang a{color:var(--blue)}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}td.who{white-space:normal}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="lang"><a href="casepal-architecture-en.html" hreflang="en">English version</a></p>
+<h1>Der Code entscheidet, das Modell formuliert</h1>
+<p class="lede">So wird bei CasePal aus einem Erstgespräch ein geprüftes Gutachten: wie der Sachverhalt erfasst wird, wie die Rechtsquellen ausgewählt werden und wo der Code das letzte Wort hat. Echte Namen sieht das Modell dabei nie.</p>
+</div>
+<div class="key" aria-label="Legende">
+<span><i class="sw" style="background:var(--red)"></i>Sachverhalt</span>
+<span><i class="sw" style="background:var(--blue)"></i>Quellen</span>
+<span><i class="sw" style="background:var(--green)"></i>Prüfung und Bericht</span>
+<span><i class="dot"></i>Code entscheidet</span>
+<span><i class="ring"></i>Modell arbeitet (nur Pseudonyme)</span>
+</div>
+</div>
+<figure style="margin:0">
+<div class="fig"><svg id="map" role="img" aria-label="Liniennetz: Die Linie Sachverhalt und die Linie Quellen treffen sich beim Gutachten und laufen als Prüflinie zum Bericht weiter. Echte Namen liegen nur im Vault."></svg></div>
+</figure>
+</div>
+</header>
+
+<section class="band alt">
+<div class="wrap cols">
+<div>
+<div class="line-h"><i style="background:var(--red)"></i><h2 style="margin:0">Der Sachverhalt kommt aus einer festen Vorlage</h2></div>
+<p style="margin-top:12px">Was gefragt wird, legt die Vorlage <code>config/templates/kuendigung.yaml</code> fest: Zugang, Form, Unterzeichner, Beschäftigungsbeginn, Betriebsgröße, Betriebsrat und weitere Punkte, jeweils mit einem Hinweis, worauf es ankommt.</p>
+<ol class="stops" style="--c:var(--red)">
+<li><b>Akte anlegen</b><span>Die Anwältin erfasst die Beteiligten. Echte Namen gehen in den Vault, eine eigene verschlüsselte Datenbank. In der Akte stehen nur Platzhalter wie [ARBEITGEBER_1].</span></li>
+<li><b>Einmal-Link und Code</b><span>Der Mandant öffnet den Link und bestätigt sich mit einem Code per SMS oder E-Mail.</span></li>
+<li><b>Gate</b><span>Jede Nachricht und jede Dokumentseite wird pseudonymisiert und danach ein zweites Mal geprüft. Bleibt ein Zweifel oder fällt ein Erkennungsdienst aus, wird sie gestoppt (fail closed).</span></li>
+<li class="m"><b>Gespräch mit zwei Werkzeugen</b><span>Das Modell fragt nach und speichert, was es erfährt, mit <code>record_fact</code> unter einem Schlüssel der Vorlage und mit der Sicherheit sicher, vermutet oder unbekannt. Dokumente fordert es mit <code>request_document</code> an. Andere Aufrufe lehnt der Code ab.</span></li>
+<li><b>Dokumente</b><span>Ein Upload wird auf Viren geprüft, der Text erkannt und pseudonymisiert. Belegt ein Dokument einen Punkt, etwa das Kündigungsschreiben die Form, wird nicht mehr danach gefragt.</span></li>
+<li><b>Zusammenfassung und Bestätigung</b><span>Die Zusammenfassung baut der Code aus den gespeicherten Fakten. Der Mandant korrigiert und bestätigt. Erst dann gilt der Sachverhalt als bestätigt.</span></li>
+</ol>
+</div>
+<div>
+<div class="line-h"><i style="background:var(--blue)"></i><h2 style="margin:0">Die Quellen wählt der Katalog, nicht das Modell</h2></div>
+<p style="margin-top:12px">Welche Punkte geprüft werden und welche Normen dazugehören, steht im Katalog <code>config/legal/issues/kuendigung.yaml</code>. Die Suche bekommt nie Falltext, sondern nur einen öffentlichen Suchtext aus dem Katalog.</p>
+<ol class="stops" style="--c:var(--blue)">
+<li><b>Nächtlicher Import</b><span>Gesetze, BAG-Urteile und Urteile der Arbeits- und Landesarbeitsgerichte werden geladen und in Abschnitte zerlegt: ein Abschnitt pro § und Absatz, bei Urteilen Leitsatz, Tenor, Gründe. Nur Geändertes wird neu verarbeitet.</span></li>
+<li><b>Prüfungspunkte auswählen</b><span>Manche Punkte werden immer geprüft, andere bei einem Stichwort in den Fakten (mit Ausnahmen) oder nach Beschäftigungsdauer.</span></li>
+<li><b>Feste Normen nachschlagen</b><span>Jeder Punkt hat feste Normen, etwa § 4, § 5 und § 7 KSchG für die Klagefrist. Sie werden genau nachgeschlagen: alle Absätze, in der Fassung am Zugangstag.</span></li>
+<li><b>Öffentliche Suche</b><span>Mit dem Suchtext des Katalogs findet die Suche bis zu drei Urteile seit 2010 und zwei weitere Normen.</span></li>
+<li><b>Gegenprobe mit der Akte</b><span>Jeder Abschnitt wird mit den Namen dieses Falls abgeglichen. Nennt ein öffentliches Urteil etwa den Arbeitgeber des Mandanten, wird es verworfen.</span></li>
+<li><b>Nummerierte Quellen</b><span>Der Rest geht als [Q1] … [Q16] an das Modell, Normen mit ihrem Stand.</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="line-h"><i style="background:var(--green)"></i><h2 style="margin:0">Nach dem Gutachten prüft der Code jedes Ergebnis</h2></div>
+<p style="margin-top:12px">Das Modell schreibt pro Prüfungspunkt eine Würdigung aus den Fakten und den Quellen. Alles, was sich nachprüfen lässt, prüft danach der Code.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Entscheidung</th><th>Wer</th><th>Wie</th></tr></thead>
+<tbody>
+<tr><td data-l="Entscheidung">Welche Fakten gefragt werden</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">Vorlage; nur ihre Schlüssel sind erlaubt</td></tr>
+<tr><td data-l="Entscheidung">Welche Punkte geprüft werden</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">Katalog: immer, Stichwort mit Ausnahmen, Beschäftigungsdauer</td></tr>
+<tr><td data-l="Entscheidung">Welche Quellen das Modell sieht</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">feste Normen, öffentliche Suche, Gegenprobe mit der Akte</td></tr>
+<tr><td data-l="Entscheidung">Wie gefragt und gewürdigt wird</td><td class="who" data-l="Wer"><span class="tag m">Modell</span></td><td data-l="Wie">nur mit Pseudonymen und nummerierten Quellen</td></tr>
+<tr><td data-l="Entscheidung">Ob ein Zitat stimmt</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">§, Absatz und Aktenzeichen im Index, unter den gelieferten Quellen, wörtliche Zitate im Text. Nicht Verifiziertes bleibt sichtbar markiert</td></tr>
+<tr><td data-l="Entscheidung">Urteile aus dem Gedächtnis</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">aus dem Text entfernt und separat aufgelistet</td></tr>
+<tr><td data-l="Entscheidung">Fristen</td><td class="who" data-l="Wer"><span class="tag c">Code</span></td><td data-l="Wie">aus Zugangsdatum, Bundesland und Feiertagen berechnet</td></tr>
+<tr><td data-l="Entscheidung">Konfidenz</td><td class="who" data-l="Wer"><span class="tag m">Modell</span> <span class="tag c">Code</span></td><td data-l="Wie">das Modell schlägt vor; der Code senkt auf „mittel“, wenn Zitate unverifiziert sind oder Fakten fehlen, unbekannt oder nur vermutet sind</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>Drei öffentliche Quellen, nichts aus dem Fall</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Quelle</th><th>Inhalt</th><th>Abschnitte</th></tr></thead>
+<tbody>
+<tr><td data-l="Quelle"><b>Gesetze im Internet</b></td><td data-l="Inhalt">KSchG, BetrVG, TzBfG, AGG, SGB IX und weitere; BGB und ZPO in ausgewählten Bereichen</td><td data-l="Abschnitte">ein § und Absatz, mit Stand und Link</td></tr>
+<tr><td data-l="Quelle"><b>NeuRIS</b></td><td data-l="Inhalt">BAG-Entscheidungen seit 2010</td><td data-l="Abschnitte">Leitsatz, Tenor, Gründe</td></tr>
+<tr><td data-l="Quelle"><b>Open Legal Data</b></td><td data-l="Inhalt">Arbeits- und Landesarbeitsgerichte</td><td data-l="Abschnitte">Abschnitte mit Lizenzhinweis (ODbL)</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:14px">Die Suche kombiniert Stichworte und Bedeutung. Doppelte Urteile aus zwei Quellen werden über die ECLI zusammengeführt.</p>
+</div>
+<div>
+<h2>Was noch fehlt</h2>
+<ul class="gaps">
+<li><b>Landesrecht, Kommentare und EU-Recht</b> sind nicht im Index. Der Bericht sagt das.</li>
+<li><b>Das BGB nur in Bereichen:</b> Fehlt ein Bereich wie das AGB-Recht ab § 305, wird ein Zitat daraus als „nicht im Index“ markiert und nicht als richtig gewertet.</li>
+<li><b>Die Argumentation selbst</b> wird nicht automatisch geprüft, nur Zitate, Fristen und die Auswahl der Punkte.</li>
+<li><b>Das Eval</b> mit 27 synthetischen Fällen ist ein Regressionstest. Die fachliche Freigabe der Musterlösungen durch eine Anwältin steht noch aus.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap"><p class="note">Alle Beispiele auf dieser Seite sind synthetisch. Details: docs/architecture.md, ADR-0018 (Erstgespräch), ADR-0020 (Rechtsquellen), ADR-0021 (Analyse und Bericht), ADR-0011 (Zitatprüfung), ADR-0012 (Fristen).</p></div>
+</footer>
+
+<script>
+{
+const s=document.getElementById('map');
+const RED=['Akte anlegen|Beteiligte','Link + Code|Mandant meldet sich','Gate|pseudonymisieren, Vault','Gespräch|record_fact','Fakten|sicher · vermutet','Bestätigung|Mandant prüft'];
+const REDM=[0,0,0,1,0,0];
+const BLUE=['Import|nächtlich','Katalog|Prüfungspunkte','Feste Normen|Fassung am Zugang','Suche|öffentlicher Text','Gegenprobe|mit der Akte','[Q1…Qn]|nummeriert'];
+const GREEN=['Gutachten|pro Prüfungspunkt','Zitatprüfung|Index + Quellen','Fristen|berechnet','Konfidenz|gedeckelt','Bericht|pseudonym'];
+const GREENM=[1,0,0,0,0];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const stop=(x,y,m,big)=>{const r=big?11:8;return m?`<circle cx="${x}" cy="${y}" r="${r+2}" fill="var(--amber)" stroke="var(--ink)" stroke-width="4"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`};
+const label=(x,y,t,anchor,dy)=>{const [a,b]=t.split('|');return `<text x="${x}" y="${y+dy}" text-anchor="${anchor}" class="lab">${esc(a)}</text><text x="${x}" y="${y+dy+17}" text-anchor="${anchor}" class="sub">${esc(b)}</text>`};
+const path=(pts,c)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`;
+const draw=()=>{
+ const W=s.clientWidth;const wide=W>=900;const H=wide?440:1000;
+ if(Math.abs(s.parentElement.clientHeight-H)>1){s.parentElement.style.height=H+'px';}
+ let o='';
+ if(wide){
+  const L=24,R=W-60,yR=110,yB=H-120,yG=(yR+yB)/2,bend=yG-yR;
+  const xJ=L+(R-L)*0.62,x0=L+40,step=(xJ-bend-10-x0)/(RED.length-1);
+  const xs=RED.map((_,i)=>x0+i*step);
+  const gx=GREEN.map((_,i)=>xJ+i*(R-xJ)/(GREEN.length-1));
+  const xv=xs[2];
+  o+=`<rect x="${xv-62}" y="6" width="124" height="44" rx="8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/><text x="${xv}" y="26" text-anchor="middle" class="lab">Vault</text><text x="${xv}" y="42" text-anchor="middle" class="sub">echte Namen</text>`;
+  o+=`<line x1="${xv}" y1="50" x2="${xv}" y2="${yR-12}" stroke="var(--mute)" stroke-width="3" stroke-dasharray="4 4"/>`;
+  o+=path([[x0,yR],[xJ-bend,yR],[xJ,yG]],'var(--red)');
+  o+=path([[x0,yB],[xJ-bend,yB],[xJ,yG]],'var(--blue)');
+  o+=path([[xJ,yG],[R,yG]],'var(--green)');
+  o+=`<text x="${L}" y="${yR-34}" class="line" style="fill:var(--red)">Sachverhalt</text>`;
+  o+=`<text x="${L}" y="${yB+44}" class="line" style="fill:var(--blue)">Quellen</text>`;
+  o+=`<text x="${R+12}" y="${yG-62}" text-anchor="end" class="line" style="fill:var(--green)">Prüfung</text>`;
+  RED.forEach((t,i)=>{o+=stop(xs[i],yR,REDM[i]);o+=label(xs[i],yR,t,'middle',i%2?-38:34);});
+  BLUE.forEach((t,i)=>{o+=stop(xs[i],yB,0);o+=label(xs[i],yB,t,'middle',i%2?34:-38);});
+  GREEN.forEach((t,i)=>{const x=gx[i];o+=stop(x,yG,GREENM[i],i===0);
+   if(i===0)o+=label(x+18,yG,t,'start',40);
+   else if(i===GREEN.length-1)o+=label(x+12,yG,t,'end',40);
+   else o+=label(x,yG,t,'middle',i%2?-38:40);});
+ }else{
+  const T=40,B=H-30,colR=26,colB=Math.round(W/2)+8,xC=26;
+  const yJ=T+(B-T)*0.56,stepY=(yJ-90-T)/(RED.length-1);
+  const ys=RED.map((_,i)=>T+20+i*stepY);
+  const gy=GREEN.map((_,i)=>yJ+40+i*(B-yJ-60)/(GREEN.length-1));
+  o+=path([[colR,ys[0]],[colR,yJ+10]],'var(--red)');
+  o+=path([[colB,ys[0]],[colB,yJ-40],[xC+20,yJ+10],[xC,yJ+10]],'var(--blue)');
+  o+=path([[xC,yJ+10],[xC,gy[gy.length-1]]],'var(--green)');
+  o+=`<text x="${colR-10}" y="${T-14}" class="line" style="fill:var(--red)">Sachverhalt</text>`;
+  o+=`<text x="${colB-10}" y="${T-14}" class="line" style="fill:var(--blue)">Quellen</text>`;
+  RED.forEach((t,i)=>{o+=stop(colR,ys[i],REDM[i]);o+=label(colR+18,ys[i],t,'start',-2);});
+  BLUE.forEach((t,i)=>{o+=stop(colB,ys[i],0);o+=label(colB+18,ys[i],t,'start',-2);});
+  GREEN.forEach((t,i)=>{o+=stop(xC,gy[i],GREENM[i],i===0);o+=label(xC+22,gy[i],t,'start',-2);});
+ }
+ s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
